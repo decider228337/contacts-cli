@@ -1,0 +1,44 @@
+[
+    {
+        "name": "Иван Петров",
+        "phone": "+7-900-100-00-01",
+        "email": "ivan@example.com",
+        "category": "работа",
+        "added_at": "2026-01-15"
+    },
+    {
+        "name": "Мария Сидорова",
+        "phone": "+7-900-100-00-02",
+        "email": "maria@gmail.com",
+        "category": "учёба",
+        "added_at": "2026-02-20"
+    },
+    {
+        "name": "Алексей Козлов",
+        "phone": "+7-900-100-00-03",
+        "email": "alex@example.com",
+        "category": "работа",
+        "added_at": "2026-03-05"
+    },
+    {
+        "name": "Екатерина Смирнова",
+        "phone": "+7-900-100-00-04",
+        "email": "kate@gmail.com",
+        "category": "личное",
+        "added_at": "2026-04-10"
+    },
+    {
+        "name": "Дмитрий Волков",
+        "phone": "+7-900-100-00-05",
+        "email": "dmitry@example.com",
+        "category": "работа",
+        "added_at": "2026-05-12"
+    },
+    {
+        "name": "Анна Иванова",
+        "phone": "+7-900-100-00-06",
+        "email": "anna@gmail.com",
+        "category": "учёба",
+        "added_at": "2026-06-18"
+    }
+]
