@@ -12,7 +12,7 @@ def log_calls(func: Callable[..., Any]) -> Callable[..., Any]:
 
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        logger.info("Вызвана функция %s", func.__name__)
+        logger.debug("Вызвана функция %s", func.__name__)
         return func(*args, **kwargs)
 
     return wrapper

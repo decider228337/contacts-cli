@@ -17,7 +17,7 @@ class TestDecorators(unittest.TestCase):
         def add(a: int, b: int) -> int:
             return a + b
 
-        with self.assertLogs(level="INFO") as captured:
+        with self.assertLogs(level="DEBUG") as captured:
             result = add(2, 3)
 
         self.assertEqual(result, 5)
