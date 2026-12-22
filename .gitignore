@@ -11,3 +11,5 @@ htmlcov/
 
 data/output.json
 data/app.log
+data/profile_cprofile.txt
+data/profile_output.json
