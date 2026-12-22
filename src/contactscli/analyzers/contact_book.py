@@ -66,15 +66,16 @@ class ContactBook:
 
     def count_by_domain(self) -> dict[str, int]:
         """Подсчитывает количество контактов по доменам почты."""
+
         counts: dict[str, int] = {}
 
         for contact in self._contacts:
             email = contact["email"].strip().lower()
 
-            if "@" not in email:
-                continue
+            _, separator, domain = email.rpartition("@")
 
-            domain = email.split("@")[-1]
+            if not separator:
+                continue
 
             counts[domain] = counts.get(domain, 0) + 1
 
