@@ -198,4 +198,4 @@ python benchmark_optimization.py
 
 **Автор:** Перетыкин Роман Константинович
 **Группа:** ИТ-1
-**GitHub:** [Ссылка на репозиторий]
+**GitHub:** https://github.com/decider228337/contacts-cli
