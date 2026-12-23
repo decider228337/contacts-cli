@@ -20,21 +20,22 @@ def log_calls(func: Callable[..., Any]) -> Callable[..., Any]:
 
 def count_calls(func: Callable[..., Any]) -> Callable[..., Any]:
     """Подсчитывает количество вызовов функции."""
+
     logger = logging.getLogger(func.__module__)
-    call_count = 0
 
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        nonlocal call_count
-        call_count += 1
+        wrapper.call_count += 1
 
         logger.debug(
             "Функция %s вызвана %d раз",
             func.__name__,
-            call_count
+            wrapper.call_count
         )
 
         return func(*args, **kwargs)
+
+    wrapper.call_count = 0
 
     return wrapper
 

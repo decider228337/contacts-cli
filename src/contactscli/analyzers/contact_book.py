@@ -2,7 +2,11 @@ import csv
 from collections.abc import Callable, Iterator
 import json
 from pathlib import Path
-
+from contactscli.decorators import (
+    count_calls,
+    log_calls,
+    measure_time,
+)
 
 """Класс для хранения и анализа контактов."""
 
@@ -64,6 +68,9 @@ class ContactBook:
 
         return grouped
 
+    @log_calls
+    @count_calls
+    @measure_time
     def count_by_domain(self) -> dict[str, int]:
         """Подсчитывает количество контактов по доменам почты."""
 
