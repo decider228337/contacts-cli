@@ -1,201 +1,272 @@
-# Contact Management System
+# contacts-cli — система управления контактами
 
-Консольная система управления контактами, разработанная на Python 3.13.
+Консольное приложение для хранения, поиска, фильтрации и анализа списка контактов. Программа читает контакты из JSON- или CSV-файла, позволяет отбирать их по категории и домену электронной почты, искать по имени, сортировать результаты и сохранять их в файл. Также приложение предоставляет статистику по почтовым доменам.
 
-Приложение позволяет загружать контакты из JSON и CSV, искать и фильтровать их, сортировать, группировать и получать статистику по почтовым доменам.
+**Репозиторий:** https://github.com/decider228337/contacts-cli  
+**Автор:** Роман Перетыкин  
+**Группа:** ИТ-1
 
 ## Возможности
 
-- Загрузка контактов из JSON и CSV.
-- Фильтрация по категории.
-- Фильтрация по домену электронной почты.
-- Поиск контактов по имени.
-- Сортировка контактов по имени.
-- Подсчёт контактов по почтовым доменам.
-- Сохранение результатов в JSON.
-- Логирование событий и ошибок.
-- Три режима работы через командную строку.
+- загрузка контактов из JSON и CSV;
+- фильтрация по категории и домену электронной почты;
+- поиск контактов по имени;
+- сортировка результатов по имени;
+- подсчёт количества адресов по почтовым доменам;
+- поиск дубликатов и группировка контактов по категориям;
+- сохранение результата в JSON;
+- логирование в консоль и `data/app.log`;
+- подробный режим работы через `--verbose`.
+
+## Требования
+
+- Python 3.10 или новее;
+- Git;
+- зависимости из `requirements.txt`.
+
+В проекте используется стандартный `unittest`. Для измерения покрытия применяется пакет `coverage`.
+
+## Установка и запуск
+
+### Windows PowerShell
+
+Откройте PowerShell и выполните команды:
+
+```powershell
+git clone https://github.com/decider228337/contacts-cli.git
+cd contacts-cli
+
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements.txt
+$env:PYTHONPATH = "$PWD\src"
+
+python main.py --help
+```
+
+Если PowerShell запрещает запуск скрипта активации виртуального окружения, разрешите его только для текущего окна терминала:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+После активации виртуального окружения и настройки `PYTHONPATH` можно запускать команды приложения из корневой папки проекта.
+
+### Linux Bash
+
+```bash
+git clone https://github.com/decider228337/contacts-cli.git
+cd contacts-cli
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+python -m pip install -r requirements.txt
+export PYTHONPATH="$PWD/src"
+
+python main.py --help
+```
+
+После активации `.venv` команда `python` использует интерпретатор виртуального окружения. В новом окне терминала нужно снова активировать окружение и задать `PYTHONPATH`:
+
+```bash
+cd contacts-cli
+source .venv/bin/activate
+export PYTHONPATH="$PWD/src"
+```
 
 ## Структура проекта
 
 ```text
 contacts-cli/
-├── main.py
-├── README.md
-├── REPORT.md
-├── requirements.txt
-├── .gitignore
 ├── data/
-│   ├── contacts.json
-│   └── app.log
+│   └── contacts.json          # пример входных данных
+├── examples/
+│   └── demo_usage.sh          # демонстрация запуска в Bash
 ├── src/
 │   └── contactscli/
-│       ├── logger.py
-│       ├── factories/
-│       ├── decorators/
+│       ├── __init__.py        # версия пакета и публичные экспорты
+│       ├── logger.py          # настройка логирования
 │       ├── analyzers/
+│       │   ├── __init__.py
+│       │   └── contact_book.py
+│       ├── decorators/
+│       │   ├── __init__.py
+│       │   └── tools.py
+│       ├── factories/
+│       │   ├── __init__.py
+│       │   └── filters.py
 │       └── pipeline/
+│           ├── __init__.py
+│           └── processor.py
 ├── tests/
-└── examples/
+│   ├── test_analyzers.py
+│   ├── test_decorators.py
+│   ├── test_edge_cases.py
+│   ├── test_factories.py
+│   ├── test_logger.py
+│   └── test_pipeline.py
+├── main.py
+├── profile_cprofile.py
+├── profile_timeit.py
+├── benchmark_optimization.py
+├── requirements.txt
+├── .gitignore
+├── LICENSE
+├── README.md
+└── REPORT.md
 ```
 
-## Установка и запуск
+Сгенерированные файлы, например `data/app.log`, `data/output.json`, `data/profile_cprofile.txt` и `.coverage`, создаются во время работы и не являются исходными входными данными.
 
-Клонируйте репозиторий:
+## Формат входных данных
 
-```bash
-git clone <ССЫЛКА_НА_GITHUB>
-cd contacts-cli
+JSON-файл содержит список объектов-контактов. Каждый контакт имеет пять строковых полей: `name`, `phone`, `email`, `category`, `added_at`.
+
+Пример `data/contacts.json`:
+
+```json
+[
+  {
+    "name": "Иван Петров",
+    "phone": "+7-921-123-45-67",
+    "email": "ivan@example.com",
+    "category": "работа",
+    "added_at": "2026-01-15"
+  },
+  {
+    "name": "Мария Сидорова",
+    "phone": "+7-911-987-65-43",
+    "email": "maria@gmail.com",
+    "category": "учёба",
+    "added_at": "2026-02-20"
+  }
+]
 ```
 
-Создайте виртуальное окружение:
+Для CSV используются те же названия столбцов в первой строке:
 
-```bash
-python -m venv .venv
-```
-
-Активируйте его в PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-Установите зависимости:
-
-```powershell
-pip install -r requirements.txt
-```
-
-Добавьте папку `src` в путь поиска модулей Python:
-
-```powershell
-$env:PYTHONPATH = "$PWD\src"
+```csv
+name,phone,email,category,added_at
+Иван Петров,+7-921-123-45-67,ivan@example.com,работа,2026-01-15
+Мария Сидорова,+7-911-987-65-43,maria@gmail.com,учёба,2026-02-20
 ```
 
 ## Аргументы командной строки
 
 | Аргумент | Назначение |
 |---|---|
-| `-i`, `--input` | Путь к входному JSON или CSV |
-| `-o`, `--output` | Путь к выходному JSON |
-| `-m`, `--mode` | Режим работы программы |
-| `--category` | Фильтр по категории |
-| `--search` | Поиск контактов по имени |
-| `--domain` | Фильтр по домену почты |
-| `-v`, `--verbose` | Подробный вывод DEBUG |
-| `--help` | Справка по аргументам |
-
-### Режимы работы
-
-**process** — фильтрация и сортировка контактов.
-
-**analyze** — поиск контактов по имени.
-
-**stats** — подсчёт количества контактов по почтовым доменам.
+| `-i`, `--input` | Обязательный путь к входному JSON- или CSV-файлу |
+| `-o`, `--output` | Обязательный путь к выходному JSON-файлу |
+| `-m`, `--mode` | Обязательный режим: `process`, `analyze` или `stats` |
+| `--category` | Фильтрация по категории контакта в режиме `process` |
+| `--search` | Поисковый запрос по имени в режиме `analyze` |
+| `--domain` | Фильтрация или ограничение статистики по домену электронной почты |
+| `-v`, `--verbose` | Включение подробных сообщений `DEBUG` в консоли |
+| `-h`, `--help` | Вывод справки |
 
 ## Примеры запуска
 
-Фильтрация контактов по категории «работа» и домену `example.com`:
+Команды ниже выполняются из корневой папки проекта после активации `.venv` и настройки `PYTHONPATH`.
 
-```powershell
-python main.py -i data/contacts.json -o data/output.json --mode process --category работа --domain example.com
+**1. Показать справку:**
+
+```bash
+python main.py --help
 ```
 
-Поиск контактов по имени:
+**2. Отфильтровать контакты по категории:**
 
-```powershell
-python main.py -i data/contacts.json -o data/output.json --mode analyze --search иван
+```bash
+python main.py -i data/contacts.json -o data/output.json -m process --category работа
 ```
 
-Подсчёт контактов по всем почтовым доменам:
+**3. Отфильтровать контакты по почтовому домену:**
 
-```powershell
-python main.py -i data/contacts.json -o data/output.json --mode stats
+```bash
+python main.py -i data/contacts.json -o data/output.json -m process --domain example.com
 ```
 
-Подсчёт контактов только по домену `gmail.com` с подробным логированием:
+**4. Найти контакты по имени:**
 
-```powershell
-python main.py -i data/contacts.json -o data/output.json --mode stats --domain gmail.com --verbose
+```bash
+python main.py -i data/contacts.json -o data/output.json -m analyze --search Иван
 ```
 
-## Формат входных данных
+**5. Получить статистику по доменам:**
 
-Входной файл JSON содержит список контактов.
-
-Каждый контакт представлен словарём со следующими полями:
-
-```json
-[
-    {
-        "name": "Иван Петров",
-        "phone": "+79990000000",
-        "email": "ivan@example.com",
-        "category": "работа",
-        "added_at": "2026-01-01"
-    }
-]
+```bash
+python main.py -i data/contacts.json -o data/output.json -m stats
 ```
 
-Поддерживаются форматы JSON и CSV.
+**6. Включить подробное логирование:**
 
-Результаты обработки сохраняются в JSON-файл.
+```bash
+python main.py -i data/contacts.json -o data/output.json -m process --category работа --verbose
+```
 
-## Логирование
+### Демонстрационный Bash-скрипт
 
-Для логирования используется стандартный модуль Python `logging`.
+В Linux из корня проекта:
 
-Записи сохраняются одновременно:
-- в консоль;
-- в файл `data/app.log`.
+```bash
+bash examples/demo_usage.sh
+```
 
-Используются уровни DEBUG, INFO, WARNING и ERROR.
-
-Флаг `--verbose` включает подробный вывод сообщений DEBUG в консоль.
+Скрипт показывает справку и последовательно запускает режимы `process`, `analyze` и `stats`. Его можно выполнить через `bash`, поэтому отдельная настройка executable-бита не требуется.
 
 ## Тестирование
 
-Для запуска всех тестов:
+Запустить все тесты:
 
-```powershell
+```bash
 python -m unittest discover -s tests -v
 ```
 
-Для измерения покрытия кода:
+Запустить тесты с измерением покрытия:
 
-```powershell
-coverage run --source=contactscli -m unittest discover -s tests -v
-coverage report
+```bash
+python -m coverage erase
+python -m coverage run --source=contactscli -m unittest discover -s tests -v
+python -m coverage report -m
 ```
 
-Текущее покрытие кода — **86%**. Всего реализовано 23 теста.
+Последняя проверка на университетском Linux: **38 тестов пройдены, покрытие пакета `contactscli` — 95%**. Покрытие измерялось для `src/contactscli`; `main.py` и скрипты профилирования в этот показатель не входят.
 
-## Профилирование
+## Профилирование и оптимизация
 
-Профилирование выполняется с помощью `cProfile` и `timeit`.
+Запуск профилирования через `cProfile`:
 
-Запуск профилирования через cProfile:
-
-```powershell
+```bash
 python profile_cprofile.py
 ```
 
-Сравнение времени выполнения режимов:
+Результат записывается в `data/profile_cprofile.txt`. Скрипт выполняет по 1000 запусков каждого режима и сохраняет топ-5 функций по накопленному времени.
 
-```powershell
+Сравнение времени работы режимов через `timeit`:
+
+```bash
 python profile_timeit.py
 ```
 
-Сравнение алгоритмов подсчёта почтовых доменов:
+Сравнение двух вариантов подсчёта почтовых доменов:
 
-```powershell
+```bash
 python benchmark_optimization.py
 ```
 
-Оптимизация подсчёта доменов с использованием `rpartition()` вместо `split()` показала ускорение примерно в 1.10 раза на наборе из 60 000 контактов.
 
-## Автор
+## Коды завершения
 
-**Автор:** Перетыкин Роман Константинович
-**Группа:** ИТ-1
-**GitHub:** https://github.com/decider228337/contacts-cli
+| Код | Значение |
+|---:|---|
+| `0` | Успешное выполнение |
+| `1` | Ошибка чтения входного файла |
+| `2` | Ошибка записи выходного файла |
+| `3` | Ошибка формата данных или обработки контактов |
+
+## Лицензия
+
+Проект распространяется на условиях лицензии MIT. Полный текст находится в файле `LICENSE`.
