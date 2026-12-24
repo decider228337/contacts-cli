@@ -50,10 +50,12 @@ def create_email_domain_filter(domain: str) -> ContactFilter:
 def create_pipeline(filters: list[ContactFilter]) -> ContactFilter:
     """Создаёт функцию для последовательного применения фильтров."""
 
+    pipeline_filters = filters.copy()
+
     def pipeline(contacts: ContactList) -> ContactList:
         result = contacts
 
-        for filter_func in filters:
+        for filter_func in pipeline_filters:
             result = filter_func(result)
 
         return result

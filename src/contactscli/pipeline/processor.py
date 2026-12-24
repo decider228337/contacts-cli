@@ -1,11 +1,13 @@
 """Класс для последовательной обработки контактов."""
 
+import logging
 from collections.abc import Iterator
 
 from contactscli.factories.filters import ContactFilter, ContactList
-import logging
+
 
 logger = logging.getLogger("contactscli")
+
 
 class ContactPipeline:
     """Конвейер для обработки телефонной книги."""

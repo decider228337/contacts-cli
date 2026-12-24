@@ -121,6 +121,19 @@ class TestContactBook(unittest.TestCase):
             }
         )
 
+    def test_iter_does_not_modify_internal_contacts(self) -> None:
+        """Проверяет защиту контактов при итерации."""
+
+        contact = next(iter(self.book))
+        contact["name"] = "Новое имя"
+
+        original = next(iter(self.book))
+
+        self.assertEqual(
+            original["name"],
+            "Иван Петров"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
